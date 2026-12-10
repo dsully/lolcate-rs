@@ -1,6 +1,6 @@
 [package]
 name = "lolcate-rs"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2024"
 description = "A comically fast way of indexing and querying your filesystem. Replaces locate / mlocate / updatedb."
 documentation = "https://github.com/dsully/lolcate-rs/blob/main/README.md"
@@ -56,7 +56,7 @@ num-format = "0.4"
 regex = "1"
 regex-syntax = "0.8"
 serde = { version = "1.0", features = ["derive"] }
-walkdir = "2"
+walkdir = "3"
 xdg = "3"
 
 [profile.dev]
