@@ -101,12 +101,11 @@ impl Database {
 
         fs::create_dir_all(parent)?;
 
-        let lockfile = parent.join("lock");
-        let lock = std::fs::File::create(&lockfile)?;
+        let lock = std::fs::File::create(parent.join("lock"))?;
 
         println!("Waiting for '{}' database lock ...", self.name.green());
 
-        let _ = lock.lock_exclusive()?;
+        let _guard = lock.lock_exclusive()?;
 
         println!("File lock for '{}' acquired!", self.name.green());
 
@@ -210,11 +209,8 @@ impl Database {
             humantime::format_duration(SystemTime::now().duration_since(start_time)?),
         ));
 
+        // Never delete the lock file: waiters and newcomers would then lock different inodes.
         FileExt::unlock(&lock)?;
-
-        if lockfile.exists() {
-            fs::remove_file(lockfile)?;
-        }
 
         Ok(())
     }
