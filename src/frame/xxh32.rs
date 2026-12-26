@@ -63,11 +63,10 @@ impl Xxh32 {
             self.buf_len = 0;
         }
 
-        let mut stripes = data.chunks_exact(16);
-        for stripe in &mut stripes {
+        let (stripes, rest) = data.as_chunks::<16>();
+        for stripe in stripes {
             self.stripe(stripe);
         }
-        let rest = stripes.remainder();
         self.buf[..rest.len()].copy_from_slice(rest);
         self.buf_len = rest.len();
     }
@@ -87,14 +86,14 @@ impl Xxh32 {
         // The spec mixes in the length modulo 2^32.
         h = h.wrapping_add(self.total as u32);
 
-        let mut words = self.buf[..self.buf_len].chunks_exact(4);
-        for word in &mut words {
+        let (words, rest) = self.buf[..self.buf_len].as_chunks::<4>();
+        for word in words {
             h = h
                 .wrapping_add(Self::lane(word).wrapping_mul(P3))
                 .rotate_left(17)
                 .wrapping_mul(P4);
         }
-        for &byte in words.remainder() {
+        for &byte in rest {
             h = h
                 .wrapping_add(u32::from(byte).wrapping_mul(P5))
                 .rotate_left(11)

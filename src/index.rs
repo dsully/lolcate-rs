@@ -173,8 +173,7 @@ impl Database {
                             if io_err.kind() == io::ErrorKind::NotFound
                                 && path
                                     .symlink_metadata()
-                                    .ok()
-                                    .is_some_and(|m| m.file_type().is_symlink()) =>
+                                    .is_ok_and(|m| m.file_type().is_symlink()) =>
                         {
                             DirEntry::BrokenSymlink(path)
                         }
